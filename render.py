@@ -137,18 +137,36 @@ def scene_kunar(x, y, w, h):
 
 def scene_drones(x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=(16, 28, 52))
-    for sx, sy in [(0.1, 0.2), (0.25, 0.1), (0.45, 0.25), (0.7, 0.12), (0.88, 0.28), (0.6, 0.35)]:
+    for sx, sy in [(0.06, 0.15), (0.16, 0.08), (0.34, 0.12), (0.48, 0.08), (0.62, 0.16),
+                   (0.72, 0.07), (0.85, 0.14), (0.94, 0.22), (0.12, 0.30), (0.55, 0.30)]:
         d.ellipse([x + sx * w - 2, y + sy * h - 2, x + sx * w + 2, y + sy * h + 2], fill=(255, 255, 255))
-    for dx, dy in [(0.28, 0.42), (0.55, 0.30), (0.78, 0.48)]:
+    # dark skyline silhouette along the base, a few lit windows
+    for bx, bw, bh in [(0, 34, 20), (34, 26, 28), (60, 30, 16), (90, 24, 24), (114, 30, 18),
+                       (144, 28, 26), (172, 26, 16), (198, 30, 22), (228, 26, 28),
+                       (254, 30, 18), (284, 31, 24)]:
+        d.rectangle([x + bx, y + h - bh, x + bx + bw, y + h], fill=(8, 12, 26))
+    for wx, wy in [(0.127, 0.75), (0.311, 0.795), (0.483, 0.773),
+                   (0.654, 0.818), (0.749, 0.75), (0.927, 0.795)]:
+        d.rectangle([x + wx * w, y + wy * h, x + wx * w + 3, y + wy * h + 4], fill=(240, 190, 60))
+    # interception starbursts (orange/red), between and below the drones
+    for bx, by, r in [(0.38, 0.62, 12), (0.66, 0.58, 12), (0.92, 0.68, 11)]:
+        cx, cy = x + bx * w, y + by * h
+        for ux, uy in [(1, 0), (0, 1), (-1, 0), (0, -1),
+                       (0.7, 0.7), (0.7, -0.7), (-0.7, 0.7), (-0.7, -0.7)]:
+            d.line([cx - ux * r, cy - uy * r, cx + ux * r, cy + uy * r],
+                   fill=(255, 140, 40), width=3)
+            d.line([cx - ux * r * 0.55, cy - uy * r * 0.55, cx + ux * r * 0.55, cy + uy * r * 0.55],
+                   fill=(220, 60, 30), width=2)
+        d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 220, 120))
+        d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(255, 255, 255))
+    # drones: light-grey body + white outline, bright white rotor lines
+    for dx, dy in [(0.24, 0.32), (0.52, 0.18), (0.80, 0.38)]:
         cx, cy = x + dx * w, y + dy * h
-        d.rectangle([cx - 12, cy - 4, cx + 12, cy + 4], fill=(10, 10, 10))
-        d.line([cx - 16, cy - 8, cx + 16, cy - 8], fill=(200, 200, 200), width=2)
-        d.line([cx - 16, cy + 8, cx + 16, cy + 8], fill=(200, 200, 200), width=2)
+        d.rectangle([cx - 14, cy - 5, cx + 14, cy + 5], fill=(205, 210, 220),
+                    outline=(255, 255, 255), width=2)
+        d.line([cx - 20, cy - 10, cx + 20, cy - 10], fill=(255, 255, 255), width=3)
+        d.line([cx - 20, cy + 10, cx + 20, cy + 10], fill=(255, 255, 255), width=3)
         d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=RED)
-    d.ellipse([x + w * 0.62 - 14, y + h - 34, x + w * 0.62 + 14, y + h - 6], fill=(240, 190, 60))
-    for i in range(5):
-        d.arc([x + w * 0.1 + i * 8, y + h - 16, x + w * 0.35 + i * 8, y + h + 10],
-              200, 340, fill=(120, 170, 210), width=2)
 
 def scene_gaza(x, y, w, h):
     d.rectangle([x, y, x + w, y + h], fill=(232, 222, 196))
