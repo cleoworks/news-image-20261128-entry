@@ -4,6 +4,7 @@ Drawn fresh with Pillow: flat illustrated scenes (not photographs), newspaper la
 Render: python3 render.py  ->  entry.png (1024x1024, <=1 MiB).
 main.py (repo root) only copies entry.png to /output/entry.png.
 """
+import math
 import os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -262,16 +263,46 @@ def scene_amazon(x, y, w, h):
     d.rectangle([x + w * 0.74, y + 18, x + w * 0.94, y + 32], fill=(255, 255, 255), outline=INK)
 
 def scene_davis(x, y, w, h):
+    # Court, kept from v3.
     d.rectangle([x, y, x + w, y + h], fill=(120, 160, 100))
     d.rectangle([x + 10, y + 10, x + w - 10, y + h - 10], fill=(70, 120, 80))
     d.rectangle([x + 10, y + 10, x + w - 10, y + h - 10], outline=(255, 255, 255), width=2)
     d.line([x + w / 2, y + 10, x + w / 2, y + h - 10], fill=(255, 255, 255), width=2)
-    d.line([x + 10, y + h / 2, x + w - 10, y + h / 2], fill=(255, 255, 255), width=2)
-    d.ellipse([x + w * 0.68 - 7, y + h * 0.30 - 7, x + w * 0.68 + 7, y + h * 0.30 + 7],
+    # Far player (top half, red shirt) — left of centre so the CONFIRMED
+    # chip (top-right) does not cover him; drawn before the net so the net
+    # crosses in front of his legs, as on a real court.
+    d.ellipse([x + 84, y + 10, x + 92, y + 18], fill=(240, 200, 160), outline=INK)
+    d.rectangle([x + 84, y + 18, x + 92, y + 26], fill=RED)
+    d.line([x + 86, y + 26, x + 85, y + 30], fill=INK, width=2)
+    d.line([x + 90, y + 26, x + 91, y + 30], fill=INK, width=2)
+    # Net across the middle: dark band + white top edge + mesh ticks, with
+    # posts at both ends — distinct from the white court lines.
+    d.rectangle([x + 10, y + 27, x + w - 10, y + 32], fill=(35, 35, 35))
+    d.line([x + 10, y + 27, x + w - 10, y + 27], fill=(255, 255, 255), width=2)
+    for mx in range(x + 17, x + w - 10, 7):
+        d.line([mx, y + 29, mx, y + 32], fill=(110, 110, 110), width=1)
+    d.rectangle([x + 8, y + 25, x + 12, y + 34], fill=(30, 30, 30))
+    d.rectangle([x + w - 12, y + 25, x + w - 8, y + 34], fill=(30, 30, 30))
+    # Near player (bottom half, blue shirt).
+    d.ellipse([x + 36, y + 34, x + 44, y + 42], fill=(240, 200, 160), outline=INK)
+    d.rectangle([x + 36, y + 42, x + 44, y + 50], fill=BLUE)
+    d.line([x + 38, y + 50, x + 36, y + 55], fill=INK, width=2)
+    d.line([x + 42, y + 50, x + 44, y + 55], fill=INK, width=2)
+    # Racket in the near player's hands: oval head + string grid (chords
+    # clipped to the ellipse) + diagonal handle with a grip.
+    rcx, rcy, rx, ry = x + 58, y + 36, 10, 12
+    for dx in (-5, 0, 5):
+        hc = ry * math.sqrt(1 - (dx / rx) ** 2)
+        d.line([rcx + dx, rcy - hc, rcx + dx, rcy + hc], fill=(235, 235, 215), width=1)
+    for dy in (-6, 0, 6):
+        hc = rx * math.sqrt(1 - (dy / ry) ** 2)
+        d.line([rcx - hc, rcy + dy, rcx + hc, rcy + dy], fill=(235, 235, 215), width=1)
+    d.ellipse([rcx - rx, rcy - ry, rcx + rx, rcy + ry], outline=(150, 110, 60), width=3)
+    d.line([rcx - 4, rcy + ry - 1, x + 46, y + 53], fill=(150, 110, 60), width=3)
+    d.line([x + 51, y + 49, x + 46, y + 53], fill=(90, 60, 30), width=4)
+    # Ball, moved clear of the CONFIRMED chip (bottom-right, fully visible).
+    d.ellipse([x + w * 0.81 - 6, y + h * 0.72 - 6, x + w * 0.81 + 6, y + h * 0.72 + 6],
               fill=(220, 230, 60), outline=INK)
-    d.ellipse([x + w * 0.22 - 12, y + h * 0.62 - 16, x + w * 0.22 + 12, y + h * 0.62 + 16],
-              outline=(200, 160, 90), width=3)
-    d.line([x + w * 0.22, y + h * 0.62 + 14, x + w * 0.30, y + h - 8], fill=(150, 110, 60), width=3)
 
 SCENES = [scene_macys, scene_kunar, scene_drones, scene_gaza, scene_victoria,
           scene_taiwan, scene_spain, scene_germany, scene_kenya, scene_peru,
